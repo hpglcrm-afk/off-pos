@@ -1,0 +1,357 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>SmartPOS | One-Time Purchase POS & Inventory for US Businesses</title>
+    <style>
+        :root {
+            --primary: #2563eb;
+            --primary-dark: #1d4ed8;
+            --secondary: #0f172a;
+            --accent: #10b981;
+            --bg-light: #f8fafc;
+            --text: #334155;
+            --text-light: #64748b;
+            --white: #ffffff;
+            --danger: #ef4444;
+        }
+        * { margin: 0; padding: 0; box-sizing: border-box; }
+        body { font-family: 'Segoe UI', system-ui, -apple-system, sans-serif; line-height: 1.6; color: var(--text); background: var(--white); }
+        .container { max-width: 1200px; margin: 0 auto; padding: 0 20px; }
+        
+        /* Navigation */
+        nav { background: var(--white); border-bottom: 1px solid #e2e8f0; padding: 1rem 0; position: sticky; top: 0; z-index: 100; }
+        .nav-content { display: flex; justify-content: space-between; align-items: center; }
+        .logo { font-size: 1.5rem; font-weight: 800; color: var(--primary); display: flex; align-items: center; gap: 8px; }
+        .nav-links { display: flex; gap: 2rem; list-style: none; }
+        .nav-links a { text-decoration: none; color: var(--text); font-weight: 600; transition: color 0.3s; }
+        .nav-links a:hover { color: var(--primary); }
+        .btn { display: inline-block; padding: 12px 24px; border-radius: 8px; text-decoration: none; font-weight: 600; transition: all 0.3s; cursor: pointer; border: none; font-size: 1rem; }
+        .btn-primary { background: var(--primary); color: var(--white); }
+        .btn-primary:hover { background: var(--primary-dark); transform: translateY(-2px); }
+        .btn-outline { border: 2px solid var(--primary); color: var(--primary); background: transparent; }
+        .btn-outline:hover { background: var(--primary); color: var(--white); }
+
+        /* Hero */
+        .hero { padding: 5rem 0; text-align: center; background: linear-gradient(135deg, #f0f9ff 0%, #e0f2fe 100%); }
+        .badge { display: inline-block; background: #dcfce7; color: #166534; padding: 6px 16px; border-radius: 50px; font-size: 0.85rem; font-weight: 700; margin-bottom: 1.5rem; border: 1px solid #bbf7d0;}
+        .hero h1 { font-size: 3rem; font-weight: 800; color: var(--secondary); margin-bottom: 1.5rem; line-height: 1.2; }
+        .hero p { font-size: 1.25rem; color: var(--text-light); max-width: 700px; margin: 0 auto 2rem; }
+        .hero-buttons { display: flex; gap: 1rem; justify-content: center; margin-bottom: 2rem; }
+        .pricing-tag { font-size: 1.1rem; color: var(--secondary); font-weight: 600; margin-top: 1rem;}
+        .pricing-tag span { color: var(--danger); text-decoration: line-through; margin-right: 10px; font-weight: 400;}
+
+        /* Sections */
+        section { padding: 5rem 0; }
+        .section-title { text-align: center; font-size: 2.25rem; font-weight: 700; color: var(--secondary); margin-bottom: 1rem; }
+        .section-subtitle { text-align: center; color: var(--text-light); max-width: 600px; margin: 0 auto 3rem; font-size: 1.1rem; }
+        .bg-light { background: var(--bg-light); }
+
+        /* Grids */
+        .grid-3 { display: grid; grid-template-columns: repeat(auto-fit, minmax(300px, 1fr)); gap: 2rem; }
+        .grid-4 { display: grid; grid-template-columns: repeat(auto-fit, minmax(250px, 1fr)); gap: 1.5rem; }
+        
+        .card { background: var(--white); padding: 2rem; border-radius: 12px; border: 1px solid #e2e8f0; transition: transform 0.3s, box-shadow 0.3s; }
+        .card:hover { transform: translateY(-5px); box-shadow: 0 10px 30px rgba(0,0,0,0.08); }
+        .card-icon { width: 50px; height: 50px; background: #dbeafe; color: var(--primary); border-radius: 10px; display: flex; align-items: center; justify-content: center; font-size: 1.5rem; margin-bottom: 1rem; }
+        .card h3 { font-size: 1.25rem; margin-bottom: 0.75rem; color: var(--secondary); }
+        .card p { color: var(--text-light); font-size: 0.95rem; }
+
+        /* Interactive Demo Tabs */
+        .demo-container { background: var(--white); border-radius: 16px; border: 1px solid #e2e8f0; overflow: hidden; box-shadow: 0 20px 40px rgba(0,0,0,0.1); }
+        .demo-tabs { display: flex; background: #f1f5f9; border-bottom: 1px solid #e2e8f0; }
+        .demo-tab { flex: 1; padding: 1rem; text-align: center; font-weight: 600; color: var(--text-light); cursor: pointer; border: none; background: transparent; transition: all 0.3s; font-size: 1rem;}
+        .demo-tab.active { background: var(--white); color: var(--primary); border-top: 3px solid var(--primary); }
+        .demo-content { padding: 2rem; display: none; }
+        .demo-content.active { display: block; animation: fadeIn 0.4s ease; }
+        @keyframes fadeIn { from { opacity: 0; transform: translateY(10px); } to { opacity: 1; transform: translateY(0); } }
+        
+        .demo-mockup { background: #f8fafc; border: 1px solid #e2e8f0; border-radius: 8px; padding: 1.5rem; margin-top: 1rem; }
+        .mockup-row { display: flex; justify-content: space-between; align-items: center; padding: 0.75rem 0; border-bottom: 1px solid #e2e8f0; flex-wrap: wrap; gap: 10px;}
+        .mockup-row:last-child { border-bottom: none; }
+        .badge-status { display: inline-block; padding: 4px 12px; border-radius: 20px; font-size: 0.8rem; font-weight: 600; }
+        .badge-green { background: #dcfce7; color: #166534; }
+        .badge-red { background: #fee2e2; color: #991b1b; }
+        .badge-blue { background: #dbeafe; color: #1e40af; }
+
+        /* Pricing / CTA Section */
+        .pricing-section { background: var(--secondary); color: var(--white); text-align: center; }
+        .pricing-section .section-title { color: var(--white); }
+        .pricing-section .section-subtitle { color: #94a3b8; }
+        .price-box { background: #1e293b; border: 2px solid var(--primary); border-radius: 16px; padding: 3rem; max-width: 500px; margin: 0 auto; }
+        .price-box h3 { font-size: 1.5rem; margin-bottom: 1rem; }
+        .price-amount { font-size: 3.5rem; font-weight: 800; color: var(--accent); margin: 1rem 0; }
+        .price-amount span { font-size: 1.2rem; color: #94a3b8; font-weight: 400; }
+        .price-features { list-style: none; text-align: left; margin: 2rem 0; color: #cbd5e1; }
+        .price-features li { margin-bottom: 0.75rem; display: flex; align-items: center; gap: 10px; }
+        .price-features li::before { content: "✓"; color: var(--accent); font-weight: bold; font-size: 1.2rem; }
+
+        /* Footer */
+        footer { background: #020617; color: #94a3b8; padding: 3rem 0; text-align: center; font-size: 0.9rem; }
+        footer a { color: #cbd5e1; text-decoration: none; margin: 0 1rem; }
+        footer a:hover { color: var(--white); }
+
+        @media (max-width: 768px) {
+            .hero h1 { font-size: 2rem; }
+            .nav-links { display: none; }
+            .hero-buttons { flex-direction: column; align-items: center; }
+            .demo-tab { font-size: 0.8rem; padding: 0.75rem 0.5rem;}
+        }
+    </style>
+</head>
+<body>
+
+    <!-- Navigation -->
+    <nav>
+        <div class="container nav-content">
+            <div class="logo">📦 SmartPOS</div>
+            <ul class="nav-links">
+                <li><a href="#problems">The SaaS Trap</a></li>
+                <li><a href="#solution">The Solution</a></li>
+                <li><a href="#demo">Live Demo</a></li>
+                <li><a href="#pricing">Pricing</a></li>
+            </ul>
+            <a href="#pricing" class="btn btn-primary">Get Lifetime Access</a>
+        </div>
+    </nav>
+
+    <!-- Hero Section -->
+    <header class="hero">
+        <div class="container">
+            <div class="badge">💎 ONE-TIME PURCHASE • OWN YOUR DATA</div>
+            <h1>Stop Renting Your POS Software.</h1>
+            <p>A powerful, desktop-based Inventory & Sales Management system built for US businesses. Pay once, own it forever. No subscriptions. No data hostage situations.</p>
+            <div class="hero-buttons">
+                <a href="#demo" class="btn btn-primary">See How It Works</a>
+                <a href="#pricing" class="btn btn-outline">View Lifetime Pricing</a>
+            </div>
+            <div class="pricing-tag">
+                <span>$200+ / month per terminal</span> <strong style="color: var(--accent);">One low price. Lifetime updates.</strong>
+            </div>
+        </div>
+    </header>
+
+    <!-- Problems Section (The SaaS Trap) -->
+    <section id="problems">
+        <div class="container">
+            <h2 class="section-title">The Modern SaaS Trap</h2>
+            <p class="section-subtitle">Cloud POS companies have you locked in. Here is what happens when you "rent" your business software:</p>
+            <div class="grid-3">
+                <div class="card">
+                    <div class="card-icon">💸</div>
+                    <h3>The Subscription Bleed</h3>
+                    <p>You pay $150–$300/month per register. Every year, they raise the price, add "premium" tiers, and charge you for features you already had.</p>
+                </div>
+                <div class="card">
+                    <div class="card-icon">🔒</div>
+                    <h3>Data Hostage & Lock-in</h3>
+                    <p>Your sales history, customer data, and inventory live on their servers. If they go out of business or ban your account, you lose your company's history.</p>
+                </div>
+                <div class="card">
+                    <div class="card-icon">📉</div>
+                    <h3>Bloated & Generic Workflows</h3>
+                    <p>Generic cloud systems force you into rigid workflows. They don't handle complex wholesale tiers, scrap/waste tracking, or interactive debt clearing without expensive add-ons.</p>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- Solution Section -->
+    <section id="solution" class="bg-light">
+        <div class="container">
+            <h2 class="section-title">Take Back Control of Your Operations</h2>
+            <p class="section-subtitle">A robust, locally-installed platform that manages your entire sales, inventory, and financial cycle. Your data stays on your machines.</p>
+            <div class="grid-3">
+                <div class="card">
+                    <div class="card-icon">🏢</div>
+                    <h3>100% Local Data Ownership</h3>
+                    <p>Your database lives on your local hardware. Lightning-fast performance, zero cloud latency, and absolute privacy. You own your data, period.</p>
+                </div>
+                <div class="card">
+                    <div class="card-icon">📦</div>
+                    <h3>Enterprise Inventory Control</h3>
+                    <p>Weighted Average Cost (WAC) tracking, automated low-stock alerts, dead-stock detection, and dedicated scrap/waste logging to keep your COGS accurate.</p>
+                </div>
+                <div class="card">
+                    <div class="card-icon">💳</div>
+                    <h3>Interactive Debt Clearing</h3>
+                    <p>Stop applying payments blindly. Select specific unpaid invoices, allocate funds exactly where they belong, and enforce strict customer credit limits.</p>
+                </div>
+                <div class="card">
+                    <div class="card-icon">🧾</div>
+                    <h3>US Tax & Accounting Ready</h3>
+                    <p>True State vs. Local tax splitting for effortless ST-9 filing. Automated 1099-NEC vendor tracking alerts you when payouts hit the $600 IRS threshold.</p>
+                </div>
+                <div class="card">
+                    <div class="card-icon">📱</div>
+                    <h3>Modern Communication</h3>
+                    <p>Generate professional PDF receipts and invoices, and send them directly to your customer’s phone or email with a single click.</p>
+                </div>
+                <div class="card">
+                    <div class="card-icon">🛡️</div>
+                    <h3>Audit-Proof Security</h3>
+                    <p>Every void, refund, and backup is logged with SHA-256 cryptographic hashes. Prevent internal shrinkage and prove data integrity.</p>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- Interactive Demo Section -->
+    <section id="demo">
+        <div class="container">
+            <h2 class="section-title">See The Workflow</h2>
+            <p class="section-subtitle">Click the tabs below to explore how the system handles real-world US business operations.</p>
+            
+            <div class="demo-container">
+                <div class="demo-tabs">
+                    <button class="demo-tab active" onclick="showDemo('sales', event)">Point of Sale</button>
+                    <button class="demo-tab" onclick="showDemo('inventory', event)">Inventory & WAC</button>
+                    <button class="demo-tab" onclick="showDemo('debt', event)">Credit & Debt</button>
+                    <button class="demo-tab" onclick="showDemo('compliance', event)">US Compliance</button>
+                </div>
+
+                <div id="sales" class="demo-content active">
+                    <h3>⚡ Lightning-Fast Checkout</h3>
+                    <p>Scan barcodes, apply wholesale thresholds automatically, and split payments across Cash, Card, or Account.</p>
+                    <div class="demo-mockup">
+                        <div class="mockup-row">
+                            <span><strong>Item:</strong> Premium Lumber (2x4)</span>
+                            <span><strong>Qty:</strong> 50</span>
+                            <span><strong>Price:</strong> $4.50/ea</span>
+                            <span class="badge-status badge-green">Wholesale Applied</span>
+                        </div>
+                        <div class="mockup-row">
+                            <span><strong>Subtotal:</strong> $225.00</span>
+                            <span><strong>VA State Tax (5.3%):</strong> $11.93</span>
+                            <span><strong>Local Tax (1.0%):</strong> $2.25</span>
+                        </div>
+                        <div class="mockup-row" style="background: #f0fdf4; border-radius: 6px; margin-top: 10px; padding: 10px;">
+                            <span>✅ <strong>Total:</strong> $239.18 &nbsp;|&nbsp; PDF Receipt generated & sent via WhatsApp.</span>
+                        </div>
+                    </div>
+                </div>
+
+                <div id="inventory" class="demo-content">
+                    <h3>📦 Precision Inventory & WAC</h3>
+                    <p>Track Weighted Average Cost (WAC), flag dead stock (90+ days), and log damaged goods separately so they don't skew your profit margins.</p>
+                    <div class="demo-mockup">
+                        <div class="mockup-row">
+                            <span><strong>Product:</strong> Organic Fertilizer (50lb)</span>
+                            <span><strong>Stock:</strong> 142 units</span>
+                            <span><strong>WAC Cost:</strong> $12.40</span>
+                            <span class="badge-status badge-green">Healthy</span>
+                        </div>
+                        <div class="mockup-row">
+                            <span><strong>Product:</strong> Winter Salt (Bulk)</span>
+                            <span><strong>Stock:</strong> 12 units</span>
+                            <span><strong>WAC Cost:</strong> $8.00</span>
+                            <span class="badge-status badge-red">Low Stock Alert</span>
+                        </div>
+                        <div class="mockup-row">
+                            <span><strong>Product:</strong> Damaged Pallets</span>
+                            <span><strong>Action:</strong> Logged 5 units to Scrap</span>
+                            <span class="badge-status badge-blue">Profit Protected</span>
+                        </div>
+                    </div>
+                </div>
+
+                <div id="debt" class="demo-content">
+                    <h3>💳 Interactive Debt Clearing</h3>
+                    <p>Stop applying payments blindly. Select specific unpaid invoices and allocate funds exactly where they belong.</p>
+                    <div class="demo-mockup">
+                        <div class="mockup-row">
+                            <span><strong>Customer:</strong> ABC Construction LLC</span>
+                            <span><strong>Total Balance:</strong> $4,250.00</span>
+                            <span><strong>Credit Limit:</strong> $5,000.00</span>
+                        </div>
+                        <div class="mockup-row" style="padding-left: 20px; border-left: 3px solid var(--primary);">
+                            <span>☑️ Invoice #INV-88100 (Due: Oct 12) — <strong>$1,200.00</strong></span>
+                        </div>
+                        <div class="mockup-row" style="padding-left: 20px; border-left: 3px solid var(--primary);">
+                            <span>☑️ Invoice #INV-88215 (Due: Oct 28) — <strong>$3,050.00</strong></span>
+                        </div>
+                        <div class="mockup-row" style="background: #f0fdf4; border-radius: 6px; margin-top: 10px; padding: 10px;">
+                            <span>💰 <strong>Payment Applied:</strong> $4,250.00. Customer balance is now <strong>$0.00</strong>.</span>
+                        </div>
+                    </div>
+                </div>
+
+                <div id="compliance" class="demo-content">
+                    <h3>🇺🇸 US Tax & IRS Compliance</h3>
+                    <p>Built specifically for US accounting realities. Never lump your taxes together or miss an IRS filing deadline.</p>
+                    <div class="demo-mockup">
+                        <div class="mockup-row">
+                            <span><strong>Vendor:</strong> Office Depot</span>
+                            <span><strong>YTD Payouts:</strong> $580.00</span>
+                            <span class="badge-status badge-red">⚠️ 1099-NEC Threshold Approaching</span>
+                        </div>
+                        <div class="mockup-row">
+                            <span><strong>Tax Report:</strong> VA State Collected</span>
+                            <span><strong>Amount:</strong> $1,245.50</span>
+                            <span class="badge-status badge-blue">Ready for ST-9 Filing</span>
+                        </div>
+                        <div class="mockup-row">
+                            <span><strong>Tax Report:</strong> Local County Collected</span>
+                            <span><strong>Amount:</strong> $235.00</span>
+                            <span class="badge-status badge-blue">Ready for Local Filing</span>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- Pricing Section -->
+    <section id="pricing" class="pricing-section">
+        <div class="container">
+            <h2 class="section-title">One Price. Lifetime Ownership.</h2>
+            <p class="section-subtitle">No monthly subscriptions. No surprise price hikes. Just powerful software that you own.</p>
+            
+            <div class="price-box">
+                <h3>Lifetime Business License</h3>
+                <div class="price-amount">$299 <span>USD / One-Time</span></div>
+                <ul class="price-features">
+                    <li>Install on up to 1 Physical Business Location</li>
+                    <li>Unlimited products, customers, and transactions</li>
+                    <li>Free lifetime software updates</li>
+                    <li>Local database ownership (SQLite)</li>
+                    <li>US Tax & 1099-NEC Compliance Tools</li>
+                    <li>Priority Email Support</li>
+                </ul>
+                <a href="mailto:h.pglcrm@gmail.com?subject=SmartPOS%20License%20Purchase" class="btn btn-primary" style="width: 100%; padding: 16px; font-size: 1.1rem;">Get Instant Access</a>
+                <p style="margin-top: 1.5rem; font-size: 0.85rem; color: #64748b;">Secure payment via Stripe / Invoice. 30-day money-back guarantee.</p>
+            </div>
+        </div>
+    </section>
+
+    <!-- Footer -->
+    <footer>
+        <div class="container">
+            <p style="margin-bottom: 1rem; color: #cbd5e1; font-weight: 600;">SmartPOS | Built for US Small Businesses</p>
+            <a href="#problems">The Problem</a> | 
+            <a href="#solution">Features</a> | 
+            <a href="#demo">Demo</a> | 
+            <a href="#pricing">Pricing</a> | 
+            <a href="mailto:h.pglcrm@gmail.com">Support</a>
+            <p style="margin-top: 2rem;">© 2026 SmartPOS. All rights reserved. | <a href="mailto:h.pglcrm@gmail.com">Contact the Developer</a></p>
+        </div>
+    </footer>
+
+    <script>
+        function showDemo(tabId, event) {
+            // Hide all content
+            document.querySelectorAll('.demo-content').forEach(content => {
+                content.classList.remove('active');
+            });
+            // Remove active class from all tabs
+            document.querySelectorAll('.demo-tab').forEach(tab => {
+                tab.classList.remove('active');
+            });
+            // Show selected content and activate tab
+            document.getElementById(tabId).classList.add('active');
+            event.target.classList.add('active');
+        }
+    </script>
+</body>
+</html>
